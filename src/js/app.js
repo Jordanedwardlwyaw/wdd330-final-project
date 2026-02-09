@@ -1,36 +1,49 @@
-import { TaskManager } from './taskManager.js';
+import { TaskManager } from './taskManager.js'; // Points to the same folder
 
 class TaskApp {
     constructor() {
-        this.taskManager = new TaskManager();
-        this.currentFilter = 'all';
-        this.initializeEventListeners();
-        this.render();
+        this.taskManager = new TaskManager(); //
+        this.currentFilter = 'all'; //
+        this.initializeEventListeners(); //
+        this.render(); //
     }
 
     initializeEventListeners() {
         // Task form submission
-        document.getElementById('task-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            this.handleAddTask();
-        });
+        const taskForm = document.getElementById('task-form');
+        if (taskForm) {
+            taskForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                this.handleAddTask();
+            });
+        }
 
-        // Filter buttons
-        document.getElementById('completed-tab').addEventListener('click', (e) => {
-            e.preventDefault();
-            this.setFilter('completed');
-        });
+        // Filter buttons: Completed
+        const completedTab = document.getElementById('completed-tab');
+        if (completedTab) {
+            completedTab.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.setFilter('completed');
+            });
+        }
 
-        document.getElementById('pending-tab').addEventListener('click', (e) => {
-            e.preventDefault();
-            this.setFilter('pending');
-        });
+        // Filter buttons: Pending
+        const pendingTab = document.getElementById('pending-tab');
+        if (pendingTab) {
+            pendingTab.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.setFilter('pending');
+            });
+        }
 
         // All tasks filter (navigation links)
-        document.querySelector('.nav-links a.active').addEventListener('click', (e) => {
-            e.preventDefault();
-            this.setFilter('all');
-        });
+        const allTab = document.querySelector('.nav-links a');
+        if (allTab) {
+            allTab.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.setFilter('all');
+            });
+        }
     }
 
     handleAddTask() {
@@ -43,15 +56,15 @@ class TaskApp {
         const priority = prioritySelect.value;
 
         if (title) {
-            this.taskManager.addTask(title, description, priority);
+            this.taskManager.addTask(title, description, priority); //
             titleInput.value = '';
             descriptionInput.value = '';
-            this.render();
+            this.render(); //
         }
     }
 
     setFilter(filter) {
-        this.currentFilter = filter;
+        this.currentFilter = filter; //
         
         // Update active nav link
         document.querySelectorAll('.nav-links a').forEach(link => {
@@ -61,54 +74,56 @@ class TaskApp {
         if (filter === 'all') {
             document.querySelector('.nav-links a').classList.add('active');
         } else {
-            document.getElementById(`${filter}-tab`).classList.add('active');
+            const activeTab = document.getElementById(`${filter}-tab`);
+            if (activeTab) activeTab.classList.add('active');
         }
         
-        this.render();
+        this.render(); //
     }
 
     render() {
-        this.renderTasks();
-        this.renderStats();
+        this.renderTasks(); //
+        this.renderStats(); //
     }
 
     renderTasks() {
         const container = document.getElementById('tasks-container');
-        let tasks = [];
+        if (!container) return;
 
+        let tasks = [];
         switch (this.currentFilter) {
             case 'completed':
-                tasks = this.taskManager.getCompletedTasks();
+                tasks = this.taskManager.getCompletedTasks(); //
                 break;
             case 'pending':
-                tasks = this.taskManager.getPendingTasks();
+                tasks = this.taskManager.getPendingTasks(); //
                 break;
             default:
-                tasks = this.taskManager.getAllTasks();
+                tasks = this.taskManager.getAllTasks(); //
         }
 
         if (tasks.length === 0) {
-            container.innerHTML = this.getEmptyStateHTML();
+            container.innerHTML = this.getEmptyStateHTML(); //
             return;
         }
 
         container.innerHTML = tasks.map(task => this.getTaskHTML(task)).join('');
         
-        // Add event listeners to task buttons
+        // Re-attach event listeners to the new DOM elements
         tasks.forEach(task => {
             const completeBtn = document.getElementById(`complete-${task.id}`);
             const deleteBtn = document.getElementById(`delete-${task.id}`);
 
             if (completeBtn) {
                 completeBtn.addEventListener('click', () => {
-                    this.taskManager.toggleTaskCompletion(task.id);
+                    this.taskManager.toggleTaskCompletion(task.id); //
                     this.render();
                 });
             }
 
             if (deleteBtn) {
                 deleteBtn.addEventListener('click', () => {
-                    this.taskManager.deleteTask(task.id);
+                    this.taskManager.deleteTask(task.id); //
                     this.render();
                 });
             }
@@ -116,11 +131,15 @@ class TaskApp {
     }
 
     renderStats() {
-        const stats = this.taskManager.getStats();
+        const stats = this.taskManager.getStats(); //
         
-        document.getElementById('total-count').textContent = stats.total;
-        document.getElementById('completed-count').textContent = stats.completed;
-        document.getElementById('pending-count').textContent = stats.pending;
+        const totalEl = document.getElementById('total-count');
+        const completedEl = document.getElementById('completed-count');
+        const pendingEl = document.getElementById('pending-count');
+
+        if (totalEl) totalEl.textContent = stats.total;
+        if (completedEl) completedEl.textContent = stats.completed;
+        if (pendingEl) pendingEl.textContent = stats.pending;
     }
 
     getTaskHTML(task) {
@@ -150,16 +169,10 @@ class TaskApp {
 
     getEmptyStateHTML() {
         let message = 'No tasks found.';
-        
         switch (this.currentFilter) {
-            case 'completed':
-                message = 'No completed tasks yet.';
-                break;
-            case 'pending':
-                message = 'No pending tasks. Great job!';
-                break;
-            default:
-                message = 'No tasks yet. Add your first task above!';
+            case 'completed': message = 'No completed tasks yet.'; break;
+            case 'pending': message = 'No pending tasks. Great job!'; break;
+            default: message = 'No tasks yet. Add your first task above!';
         }
 
         return `
@@ -171,7 +184,7 @@ class TaskApp {
     }
 }
 
-// Initialize the app when DOM is loaded
+
 document.addEventListener('DOMContentLoaded', () => {
     new TaskApp();
 });
